@@ -1,0 +1,41 @@
+[project]
+name = "api"
+version = "0.1.0"
+description = "Claude x Tavily hackathon backend"
+requires-python = ">=3.14"
+dependencies = [
+    "anthropic>=2.20.0",
+    "fastapi>=0.168.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "tavily-python>=0.8.5",
+    "uvicorn[standard]>=0.56.0",
+]
+
+[tool.uv]
+python-preference = "only-managed"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "ASYNC"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.1",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
