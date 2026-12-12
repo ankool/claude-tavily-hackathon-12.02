@@ -2,7 +2,7 @@
 
 A demo-able web frontend and backend API that solves a real-life problem with Claude and Tavily, built to customer-facing production standards. Judges see the demo, so a working end-to-end path comes before breadth.
 
-**Use case: not chosen yet.** Don't scaffold app code until it is.
+**Product: Detroit Property Tax Relief Navigator** (working title; Track 1, City Hall Decoded). The PRD (`docs/prd.md`) is not written yet: phase 1 is `docs/prompts/01-prd-kickoff.md`. Don't write application code before the PRD exists.
 
 ## Stack
 

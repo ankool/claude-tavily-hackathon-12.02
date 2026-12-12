@@ -2,6 +2,12 @@
 
 A web app and API built on Claude and Tavily, held to customer-facing production standards.
 
+## Status
+
+Building the **Detroit Property Tax Relief Navigator**: a Detroit homeowner enters a few household facts and gets a cited, deadline-aware plan for tax relief programs.
+
+The PRD is not written yet. Phase 1 starts from [docs/prompts/01-prd-kickoff.md](docs/prompts/01-prd-kickoff.md). Background: [docs/research/track-research-summary.md](docs/research/track-research-summary.md) (figures unverified).
+
 ## Setup
 
 Needs `uv` and Node 22.

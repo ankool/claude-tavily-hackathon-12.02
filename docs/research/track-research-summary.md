@@ -94,3 +94,20 @@ Tracks and problem areas: `docs/hackathon-raw/tracks.jpeg` and `track-list.jpeg`
 - Live-test Detroit's Legistar slug; check Municode, OpenCounter and LARA page fetchability with `tavily_extract`.
 - Confirm current Detroit license term and fee pages (2025 reform).
 - Confirm grant windows are open.
+
+## Non-crowded niche scan (5 Tavily searches, 2026-12-12)
+
+Caveat: five searches. An empty result means "none surfaced", not "none exist".
+
+| Niche | Track | Crowded? | Evidence |
+|---|---|---|---|
+| Detroit property tax relief navigator (HOPE exemption, Wayne County PAYS, Gilbert-funded relief, poverty exemption, assessment appeal) | 1 | No AI tool surfaced; only city pages, a phone line, realtor blogs | Detroit News: 92% of 173k homes reviewed were overtaxed by ~$3,800 on average; PAYS helped ~18k owners; 13k+ people assisted per year; HOPE is the gateway to PAYS and the Gilbert program |
+| Multilingual (Arabic, Bangla, Spanish) licence navigator for immigrant-owned small businesses | 2 | Generic LegalZoom/ZenBusiness/Nav content only; nothing Detroit-specific or multilingual | Detroit's own language-access gaps documented in Track 3 research |
+| Personalised outage and heat plan for medical-device and older-adult households | 3 | Generic guides (PreparedStates, Ready.gov); personalised heat warnings only in Australian pilots | No national list of utility medical-needs registrations; HHS emPOWER exists at community level |
+| Mobile food vendor / street vendor navigator | 2 | Unclear: only other cities' official pages surfaced, no Detroit result | Not evidence either way |
+| Tenant repair / code enforcement helper | 1 | Crowded with generic content sites for other cities; Detroit not searched | Needs a Detroit-specific search before judging |
+
+Conflicts to resolve before building:
+- HOPE deadline for 2026 was Nov 6, 2026 (already passed). The tool must handle "deadline passed, what is next" (Board of Review sessions Feb/July/Dec, 2027 HOPE window unconfirmed).
+- HOPE income limits conflict: city page says proof of income of $40,000 or less; a realtor blog lists tiers from $21,597 (full exemption, one person) to $42,114 (10%). Use only the official source.
+- Detroit licence reform date and term conflict: Nav says 34 license types dropped in 2021; Track 2 research says 2025 reform with a 2-year term; a video says annual $150-$300. Verify on detroitmi.gov.
