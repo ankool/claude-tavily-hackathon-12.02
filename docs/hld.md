@@ -1,6 +1,6 @@
 # High-level design: Detroit Property Tax Relief Navigator
 
-Status: draft v0, 2026-12-12. Written before `docs/prd.md` exists, so it rests on `CLAUDE.md`, `docs/standards.md`, `docs/research/track-research-summary.md` and the judging criteria. Items marked **[PRD]** must be reconciled when the PRD lands. Items marked **[DECISION]** need a human.
+Status: v1, 2026-12-12. Reconciled with `docs/plan/prd.md` v1.1 and `docs/research/property-tax-facts.md`; the decisions are in section 10. Built by phase 2 of `docs/plan/plan.md`; the API contract is `docs/api/openapi.json`.
 
 ## 1. Goal and constraints
 
@@ -48,24 +48,27 @@ apps/api/app/
   replay/                 fixture recorder and player
 apps/api/tests/           unit, contract, replay-based agent tests
 apps/web/                 Next.js (TypeScript), types generated from OpenAPI
+docs/api/openapi.json     exported contract (scripts/export_openapi.py; snapshot test keeps it current)
 ```
 
 ### 3.2 API contract (OpenAPI first)
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /api/plan` | Body: `Household` (owner/renter, household size, income band, assets band, years delinquent, PRE on file, notice of assessment value, language). Returns `text/event-stream`. |
+| `POST /api/plan` | Body: `Household` (owner-occupant yes/no, household size 1 to 20, annual household income as a number, income fell 20% or more yes/no, assets as a number, delinquent tax years as a list, filed HOPE before yes/no, principal residence exemption on file yes/no, language `en`). Returns `text/event-stream` via `fastapi.sse.EventSourceResponse` (works on POST; the web client reads it with `fetch`, because browser `EventSource` is GET-only). |
 | `GET /api/usage` | Session cost, tokens, cache hit rate, Tavily credits (debug panel). |
 | `GET /health` | Exists. |
+
+The contract is exported to `docs/api/openapi.json` (`uv run --project apps/api python scripts/export_openapi.py`); a snapshot test fails when it is stale. Each event is a named schema (`ModeEvent`, `StepEvent`, ...) discriminated by `type`; the generated TypeScript has no named union, so the web app declares `PlanStreamEvent` from those schemas.
 
 SSE event types (typed in the schema, rendered by the UI):
 `step` (agent narration), `tool_call` (name, args summary), `tool_result` (trimmed summary and source URL), `fact` (recorded, with source and date read), `conflict` (two facts disagree), `plan` (final structured Plan), `error` (user-safe message and code), `usage`, `done`.
 
-Input limits: max body size, bounded field ranges, enums for bands. Reject free text where a field can be an enum. Free-text "anything else" box is capped and treated as untrusted.
+Input limits: max body size and bounded field ranges (PRD decision 1: exact income and assets, no bands). No free-text field in v1, which removes a prompt-injection surface; every input is a number, boolean, bounded list or enum.
 
 ### 3.3 Frontend
 
-Next.js, one main screen: intake form (mobile first, plain language, language selector), live "what the agent is doing" trace, plan view (programs, eligibility screen, deadlines, documents, call script, "download reminders" ICS), sources panel with every citation, debug panel (cost, latency, cache hits, replay banner). Model and web text rendered as text or sanitized Markdown; only `http(s)` links. Accessibility: keyboard, contrast, reading level around grade 6 **[PRD]**.
+Next.js, one main screen: intake form (mobile first, plain language, language selector), live "what the agent is doing" trace, plan view (programs, eligibility screen, deadlines, documents, call script, "download reminders" ICS), sources panel with every citation, debug panel (cost, latency, cache hits, replay banner). Model and web text rendered as text or sanitized Markdown; only `http(s)` links. Accessibility: keyboard, contrast, reading level around grade 6 to 8 (PRD section 7).
 
 ## 4. Agentic design
 
@@ -157,8 +160,8 @@ sequenceDiagram
 
 | Concern | Choice | Note |
 |---|---|---|
-| Web | Next.js on Vercel or similar static/edge host **[DECISION]** | Needs the API URL as build/runtime env |
-| API | One small container instance (Fly.io, Render or Cloud Run) **[DECISION]** | Avoid short-timeout serverless: SSE streams run for tens of seconds |
+| Web | Next.js on Vercel (decided; functions allow 300 s on Hobby [X4], plenty for a 60 to 90 s run) | Needs the API URL as build/runtime env; configure CORS on the API |
+| API | One container on Render (decided; HTTP responses up to 100 minutes [X2]); fallback Cloud Run with the request timeout raised above the 5-minute default [X1] | Send an SSE comment keepalive about every 15 s; clients reconnect on deploys; use an always-on instance or warm it before recording |
 | Secrets | Platform environment variables; `.env` locally (git-ignored) | Boot fails with a clear message if a key is missing (already implemented) |
 | Config | `pydantic-settings`: model, caps, budgets, allowlist, replay flag | `CLAUDE_MODEL` default `claude-opus-5-5` per standards |
 | State | In-memory per request; nothing persisted | Rate limit and budget are per instance (acceptable for a demo) |
@@ -172,7 +175,7 @@ sequenceDiagram
 ## 7. Security and privacy
 
 - Household facts live only in request memory; not logged, not in fixtures (use a synthetic persona).
-- Validate all input; bands instead of exact income where possible **[PRD]**.
+- Validate all input; exact income and assets are used for correct tier boundaries (PRD decision 1) and are never logged or stored.
 - Strict allowlist for any URL the agent can read.
 - Sanitized rendering of all model and web text.
 - Output states it is screening, not a legal, tax or eligibility decision.
@@ -195,10 +198,15 @@ sequenceDiagram
 | Originality | Conflict detection across sources; fact-first design; "deadline passed" handling |
 | Usefulness | Checklist, call script, ICS reminders, next-step logic |
 
-## 10. Open decisions
+## 10. Decisions
 
-1. **[DECISION]** Hosting for web and API (section 6).
-2. **[DECISION]** Final domain allowlist (from `docs/research/property-tax-facts.md`).
-3. **[PRD]** Income and assets as exact numbers or bands; languages in v1; reading level target.
-4. **[DECISION]** Whether the ICS file is generated server-side or in the browser (server-side keeps logic in tested Python).
-5. **[PRD]** Whether to keep the 5-tool set or merge `flag_conflict` into `record_fact`.
+Fact ids refer to `docs/research/property-tax-facts.md`. Resolved 2026-12-12 (see `docs/plan/prd.md` section 12); veto any of them.
+
+1. Hosting: web on Vercel, API on Render, Cloud Run as fallback (X1 to X4).
+2. Domain allowlist: `detroitmi.gov`, `waynecountymi.gov`, `waynemetro.org`, `uchcdetroit.org`, `michigan.gov` (State Tax Commission bulletins). Third-party sites (news, blogs, cash-buyer sites) are never allowed as fact sources.
+3. Income and assets: exact numbers; no bands (PRD decision 1).
+4. ICS generated server-side.
+5. Tool set stays at five; `flag_conflict` stays separate so conflicts are visible events in the stream.
+6. Date: real clock with an `AS_OF` override for the video and replay fixtures; the as-of date is in every response.
+7. Product rules from research that the engine and prompts must enforce: no PAYS reduction percentage (R1), no solid waste dollar figure (R8), "cannot confirm" for households of 8 or more (R7), "ask the Board of Review" for late 2026 filing (R11), "call to confirm" for any 2027 date or status (H19, G4, R12).
+8. Caps (plan step 2.6, placeholders until phase 3.12 measures a real run): 12 agent iterations, 150,000 tokens per plan, 6 plan requests per minute per client, `claude-opus-5-5` at `medium` effort. Prices: input $4, output $20, cache read $0.20 per million tokens (claude-api skill, cached 2026-09-25); cache-write and Tavily credit prices stay unset (cost reports "unknown") until step 3.1 verifies them.

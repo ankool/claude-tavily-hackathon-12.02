@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from pydantic import BaseModel
 
+from app.api.routes import router
 from app.config import get_settings
 
 
@@ -20,7 +21,8 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app = FastAPI(title="Claude x Tavily API", lifespan=lifespan)
+app = FastAPI(title="Detroit Property Tax Relief Navigator API", lifespan=lifespan)
+app.include_router(router)
 
 
 @app.get("/health")

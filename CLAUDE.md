@@ -2,7 +2,16 @@
 
 A demo-able web frontend and backend API that solves a real-life problem with Claude and Tavily, built to customer-facing production standards. Judges see the demo, so a working end-to-end path comes before breadth.
 
-**Product: Detroit Property Tax Relief Navigator** (working title; Track 1, City Hall Decoded). The PRD (`docs/prd.md`) is not written yet: phase 1 is `docs/prompts/01-prd-kickoff.md`. Don't write application code before the PRD exists.
+**Product: Detroit Property Tax Relief Navigator** (working title; Track 1, City Hall Decoded). Phase 1 is done: the PRD is `docs/plan/prd.md`, the design is `docs/hld.md`, verified facts are `docs/research/property-tax-facts.md`. Phases and progress are in `docs/plan/plan.md` and `docs/plan/done.md`; prompts are in `docs/prompts/`. Read the PRD and facts file before writing app code, and never state a number that is not in the facts file.
+
+## Keeping things in sync
+
+Hooks in `.claude/settings.json` run `scripts/hooks/sync_check.py`. After you edit a file it adds a one-line reminder of which other docs may need the same change; when you try to stop, it blocks if a doc references a file that no longer exists or claims the PRD is unwritten. When you change behavior, update the matching doc in the same turn:
+
+- API routes or schemas: `docs/hld.md` section 3 and the generated web types
+- Agent, tools or eligibility rules: `docs/plan/prd.md` sections 5 and 6, `docs/hld.md` section 4
+- Facts or rules: `docs/research/property-tax-facts.md` first, then the PRD
+- Finished a phase: tick it in `docs/plan/done.md`, then append to the prompt roadmap in memory
 
 ## Stack
 
@@ -36,3 +45,4 @@ The rules most easily broken:
   - `uv run uvicorn app.main:app --reload` to serve on :8000
   - `uv run pytest`, `uv run ruff check .`, `uv run mypy app tests`
   - `uv add <package>` for dependencies; commit `uv.lock`
+- From the repo root: `uv run --project apps/api python scripts/export_openapi.py` regenerates `docs/api/openapi.json` (the API contract; a test fails when it is stale)

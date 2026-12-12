@@ -2,7 +2,7 @@
 
 Source: three `tavily_research` (pro) runs, one per track. This file is a condensed digest, not the full reports. Figures come from vendor pages, news and aggregators, so re-verify before they appear in the PRD or the demo. Track 3 was not checked against the full source list.
 
-Tracks and problem areas: `docs/hackathon-raw/tracks.jpeg` and `track-list.jpeg`.
+Tracks and problem areas: `docs/hackathon/raw/tracks.jpeg` and `docs/hackathon/raw/track-list.jpeg`.
 
 ## Track 1: City Hall Decoded
 

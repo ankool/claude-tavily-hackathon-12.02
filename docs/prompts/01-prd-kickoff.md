@@ -34,7 +34,7 @@ Use Tavily on official pages only (detroitmi.gov, waynecountymi.gov Treasurer, m
 
 Write results to `docs/research/property-tax-facts.md` as a table: fact, value, source URL, date read, confidence (official / secondary / conflicting). Never put a number in the PRD that is not in that table.
 
-## Step 2: Write `docs/prd.md`
+## Step 2: Write `docs/plan/prd.md`
 
 Sections:
 
@@ -56,7 +56,7 @@ Sections:
 
 ## Step 3: Write the phase plan
 
-Create `plan.md` at the repo root with the SDLC phases, each with a goal, inputs, outputs and a done check:
+Create `docs/plan/plan.md` with the SDLC phases, each with a goal, inputs, outputs and a done check:
 
 1. PRD (this phase)
 2. Architecture and API contract (OpenAPI first, so frontend types can be generated)
@@ -65,7 +65,7 @@ Create `plan.md` at the repo root with the SDLC phases, each with a goal, inputs
 5. QA and demo hardening: real-browser run, failure paths, cost panel
 6. Repo polish and demo video
 
-Create an empty `done.md` with a header and the same phase list so it can be ticked off. One skill per phase is the target format; propose the skill names and what each reads and writes, but do not create them yet.
+Create an empty `docs/plan/done.md` with a header and the same phase list so it can be ticked off. One skill per phase is the target format; propose the skill names and what each reads and writes, but do not create them yet.
 
 ## Rules for this phase
 
