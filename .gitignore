@@ -28,5 +28,3 @@ playwright-report/
 .tavily/
 .claude/settings.local.json
 
-# Hackathon source material, kept local
-docs/hackathon/
